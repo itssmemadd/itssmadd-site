@@ -35,7 +35,9 @@ const GALLERIES = {
     cell.className = 'g-cell' + (isLandscape(img) ? ' g-cell--wide' : '');
     const im = document.createElement('img');
     im.src = img.th; im.alt = img.alt;
-    im.loading = 'lazy'; im.decoding = 'async';
+    im.width = img.w; im.height = img.h;
+    im.loading = i < 4 ? 'eager' : 'lazy'; im.decoding = 'async';
+    if (i === 0) im.fetchPriority = 'high';
     cell.appendChild(im);
     cell.addEventListener('click', () => openLb(i));
     grid.appendChild(cell);
@@ -53,7 +55,7 @@ const GALLERIES = {
     const it = imgs[idx];
     stage.innerHTML = '';
     const im = document.createElement('img');
-    im.src = it.src; im.alt = it.alt;
+    im.src = it.src; im.alt = it.alt; im.width = it.w; im.height = it.h;
     stage.appendChild(im);
     ctr.textContent = `${idx + 1} / ${imgs.length}`;
     prev.disabled = idx === 0;
