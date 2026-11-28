@@ -32,7 +32,7 @@ const COLS = {
 function setTileCovers() {
   ['portraits', 'editorials', 'events', 'swimwear'].forEach((key) => {
     const img = document.querySelector(`.tile[data-open="${key}"] img`);
-    if (img && COLS[key].imgs[0]) { img.src = COLS[key].imgs[0].th; img.alt = ALT[key]; }
+    if (img && COLS[key].imgs[0]) { img.src = COLS[key].imgs[0].th; img.alt = ALT[key]; if (COLS[key].imgs[0].w) { img.width = COLS[key].imgs[0].w; img.height = COLS[key].imgs[0].h; } }
   });
 }
 setTileCovers();
@@ -270,6 +270,7 @@ function buildGrid(imgs) {
     const im = document.createElement('img');
     im.src = img.th;
     im.alt = img.alt;
+    if (img.w) { im.width = img.w; im.height = img.h; }
     im.loading = 'lazy';
     im.decoding = 'async';
 
@@ -388,7 +389,7 @@ function buildNews() {
     a.className = 'news-item';
     a.href = 'javascript:void(0)';
     a.innerHTML =
-      `<div class="news-img"><img src="images/thumbs/${p.g}/${p.file}" alt="${ALT[p.g]}" loading="lazy" decoding="async" /></div>` +
+      `<div class="news-img"><img src="images/thumbs/${p.g}/${p.file}" alt="${ALT[p.g]}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" /></div>` +
       `<span class="news-cap">MOHAMED LEMSAYL · ${label}</span>`;
     a.addEventListener('click', () => { col = p.g; openLb(idx); });
     grid.appendChild(a);
