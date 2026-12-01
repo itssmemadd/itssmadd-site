@@ -714,10 +714,11 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   /* Header compact : nom qui s'adapte + côtés resserrés pour éviter le chevauchement */
   .c-left  { left: 12px; }
-  .c-right { right: 12px; gap: 6px; }
-  .site-name { top: 15px; font-size: clamp(1rem, 4.6vw, 1.3rem); }
-  #profileToggle { font-size: 9px; letter-spacing: 0.1em; padding: 4px 6px; }
-  .c-label { font-size: 9px; letter-spacing: 0.1em; }
+  .c-right { right: 12px; gap: 8px; }
+  .site-name { top: 15px; font-size: clamp(0.95rem, 4.2vw, 1.15rem); max-width: 42vw; overflow: hidden; text-overflow: ellipsis; }
+  #profileToggle { font-size: 9px; letter-spacing: 0.08em; padding: 4px 6px; }
+  .c-label { font-size: 9px; letter-spacing: 0.08em; white-space: nowrap; }
+  .c-right .c-label:not(.c-contact) { display: none; }
   .c-insta svg { width: 16px; height: 16px; }
 
   /* le bouton CONTACT reste visible (seule entrée vers le formulaire sur mobile) */
