@@ -13,68 +13,68 @@
       "name": "Model 1",
       "outfits": [
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#e8b4b8",
             "#f3ebdd",
             "#141414"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 1"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#c8102e",
             "#f5f0e6"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 2"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#1e4f9c",
             "#f5f0e6"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 3"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#efe9d6",
             "#5c4a32"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 4"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#6b6b4b",
             "#6e3b2f"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 5"
         }
       ],
-      "time": "Shoot \u2014 to be added"
+      "time": "Shoot — to be added"
     },
     {
       "hair": {
@@ -88,69 +88,69 @@
       "name": "Model 2",
       "outfits": [
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#e8b4b8",
             "#f3ebdd"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 1"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#141414"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 2"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#c0c0c8",
             "#c9a86a"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 3"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#e8b32a",
             "#f3e3a0"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 4"
         },
         {
-          "accessories": "Accessories \u2014 to be added.",
+          "accessories": "Accessories — to be added.",
           "colors": [
             "#c8b79a",
             "#b07a3e"
           ],
           "description": "Outfit description to be added.",
-          "location": "Location \u2014 to be added",
+          "location": "Location — to be added",
           "photos": [],
-          "shoes": "Shoes \u2014 to be added.",
+          "shoes": "Shoes — to be added.",
           "title": "Outfit 5"
         }
       ],
-      "time": "Shoot \u2014 to be added"
+      "time": "Shoot — to be added"
     }
   ],
-  "subtitle": "Private moodboard \u2014 date and location to be added",
+  "subtitle": "Private moodboard — date and location to be added",
   "title": "TEST SHOOT",
   "passwordHash": "541f19a751ff51671b7b6a4df014e0d1a2c95b54585810cc0d4503261300dd2e"
 }
