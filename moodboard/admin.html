@@ -58,14 +58,14 @@
 <h1>🎨 Moodboard editor</h1>
 <p class="sub">Edit your private moodboard from your phone — photos, times, colors, text.</p>
 
-<!-- STEP 1: token -->
+<!-- STEP 1: moodboard password (no token needed) -->
 <div class="card step on" id="step1">
-  <h2>1. Sign in with GitHub</h2>
-  <label class="lbl" for="token">Access token (kept on your phone only)</label>
-  <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
-  <button class="btn btn-go" id="btnLogin">Sign in</button>
+  <h2>1. Unlock with your moodboard password</h2>
+  <label class="lbl" for="pw">Moodboard password (the same one the model types to open the page)</label>
+  <input type="password" id="pw" placeholder="Your moodboard password" autocomplete="off">
+  <button class="btn btn-go" id="btnLogin">Unlock editor</button>
   <div id="loginMsg"></div>
-  <p class="warn">Create your token on github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens (repo <b>itssmadd-site</b>, Contents: Read &amp; write).<br>Use the same token as /admin — if you already signed in there on this phone, you are signed in here too.</p>
+  <p class="warn">No GitHub token needed here — this page talks to the site itself, and the token stays hidden on the server. The password is kept only for this session and never sent anywhere except the site.</p>
 </div>
 
 <!-- STEP 2: editor -->
@@ -77,34 +77,40 @@
   <div id="saveMsg"></div>
   <p class="warn">Removing a photo here only removes it from the moodboard — the image file stays in the repo.<br>
   <a href="https://itssmadd.com/moodboard/" target="_blank" rel="noopener" style="color:#0a84ff">View the moodboard →</a></p>
-  <button class="btn btn-out" id="btnLogout" style="margin-top:18px">Sign out (deletes the token)</button>
+  <button class="btn btn-out" id="btnLogout" style="margin-top:18px">Lock editor (forgets the password)</button>
 </div>
 
 <script>
 'use strict';
-const OWNER = 'itssmemadd', REPO = 'itssmadd-site', BRANCH = 'main';
-const API = 'https://api.github.com';
-const RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/moodboard/';
-let TOKEN = localStorage.getItem('gh_admin_token') || '';
+// No token in this page: every save goes through the site itself
+// (/api/moodboard), which holds the GitHub token on the server.
+// The moodboard password unlocks the editor for this session only.
+const API = '/api/moodboard';
+const RAW = 'https://itssmadd.com/moodboard/';
+let PW = sessionStorage.getItem('mb_pw') || '';
+let newPass = '';             // set when he changes the moodboard password
 let data = null;              // moodboard data.json content
 let pending = {};             // slotKey -> [{name, b64, ext, preview}]
 
 const $ = id => document.getElementById(id);
-const headers = () => ({ 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' });
-async function gh(method, path, body) {
-  const r = await fetch(API + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
+async function api(action, opts) {
+  const r = await fetch(API + '?action=' + action, opts);
   const t = await r.text();
   let j = null; try { j = JSON.parse(t); } catch (e) {}
-  if (!r.ok) throw new Error((j && j.message) || ('Error ' + r.status));
+  if (!r.ok) throw new Error((j && j.error) || ('Error ' + r.status));
   return j;
 }
 function showMsg(el, ok, txt) { el.innerHTML = '<div class="' + (ok ? 'ok' : 'err') + '">' + txt + '</div>'; }
-const b64decode = s => decodeURIComponent(escape(atob(s)));
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const b64encode = s => btoa(unescape(encodeURIComponent(s)));
+function b64ToBlob(b64, type) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: type || 'image/webp' });
+}
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function defaultOutfit(n) {
@@ -134,35 +140,24 @@ function defaultData() {
   };
 }
 
-// --- login ---
-async function tryLogin(silent) {
-  if (!TOKEN) return false;
-  try {
-    const u = await gh('GET', '/user');
-    $('whoLine').textContent = 'Signed in: ' + u.login;
-    $('step1').classList.remove('on'); $('step2').classList.add('on');
-    await loadData();
-    return true;
-  } catch (e) {
-    if (!silent) showMsg($('loginMsg'), false, 'Invalid token: ' + e.message);
-    return false;
-  }
-}
+// --- unlock (password only, session only) ---
 $('btnLogin').onclick = async () => {
-  TOKEN = $('token').value.trim();
-  if (!TOKEN) return;
-  $('btnLogin').disabled = true;
-  const ok = await tryLogin(false);
-  if (ok) localStorage.setItem('gh_admin_token', TOKEN);
-  $('btnLogin').disabled = false;
+  const v = $('pw').value.trim();
+  if (!v) return;
+  PW = v;
+  sessionStorage.setItem('mb_pw', PW);
+  $('whoLine').textContent = 'Unlocked for this session — no token needed.';
+  $('step1').classList.remove('on'); $('step2').classList.add('on');
+  await loadData();
 };
-$('btnLogout').onclick = () => { localStorage.removeItem('gh_admin_token'); location.reload(); };
+$('btnLogout').onclick = () => { sessionStorage.removeItem('mb_pw'); location.reload(); };
 
-// --- load data.json ---
+// --- load data.json (public file, no auth needed) ---
 async function loadData() {
   try {
-    const cur = await gh('GET', '/repos/' + OWNER + '/' + REPO + '/contents/moodboard/data.json?ref=' + BRANCH);
-    data = JSON.parse(b64decode(cur.content.replace(/\n/g, '')));
+    const r = await fetch('data.json?x=' + Date.now());
+    if (!r.ok) throw new Error('not found');
+    data = await r.json();
   } catch (e) {
     data = defaultData(); // no data.json yet — start from the template
   }
@@ -305,7 +300,8 @@ document.addEventListener('click', async e => {
     const v = ($('mbPass') || {}).value || '';
     if (!v.trim()) { $('passState').textContent = 'Type a new password first.'; return; }
     try {
-      data.passwordHash = await sha256Hex(v.trim());
+      newPass = v.trim();
+      data.passwordHash = await sha256Hex(newPass);
       $('mbPass').value = '';
       $('passState').textContent = 'New password ready — press Save & publish to apply it.';
     } catch (err) {
@@ -403,8 +399,9 @@ document.addEventListener('change', async e => {
   renderEditor();
 });
 
-// --- save & publish: one commit with data.json + new images ---
+// --- save & publish via the site API (no token in the browser) ---
 $('btnSave').onclick = async () => {
+  if (!PW) { showMsg($('saveMsg'), false, 'Unlock the editor with your moodboard password first.'); return; }
   $('btnSave').disabled = true; $('saveMsg').innerHTML = '';
   const prog = t => $('prog').textContent = t;
   try {
@@ -413,34 +410,25 @@ $('btnSave').onclick = async () => {
     const uploads = [];
     Object.keys(pending).forEach(slot => {
       (pending[slot] || []).forEach(p => {
-        uploads.push({ slot, name: p.name, b64: p.b64 });
+        uploads.push({ slot, name: p.name, b64: p.b64, ext: p.ext });
         const arr = slot.split('.').reduce((o, k) => o[k], out);
         arr.push('images/' + p.name);
       });
     });
 
-    prog('Preparing commit…');
-    const ref = await gh('GET', '/repos/' + OWNER + '/' + REPO + '/git/ref/heads/' + BRANCH);
-    const commitSha = ref.object.sha;
-    const commit = await gh('GET', '/repos/' + OWNER + '/' + REPO + '/git/commits/' + commitSha);
-    async function blob(b64) {
-      const b = await gh('POST', '/repos/' + OWNER + '/' + REPO + '/git/blobs', { content: b64, encoding: 'base64' });
-      return b.sha;
-    }
-    const tree = [];
     for (let i = 0; i < uploads.length; i++) {
       prog('Uploading photo ' + (i + 1) + '/' + uploads.length + '…');
-      tree.push({ path: 'moodboard/images/' + uploads[i].name, mode: '100644', type: 'blob', sha: await blob(uploads[i].b64) });
+      const fd = new FormData();
+      fd.append('password', PW);
+      fd.append('path', 'moodboard/images/' + uploads[i].name);
+      fd.append('file', b64ToBlob(uploads[i].b64, uploads[i].ext === 'webp' ? 'image/webp' : 'image/jpeg'), uploads[i].name);
+      await api('upload', { method: 'POST', body: fd });
     }
-    prog('Saving moodboard…');
-    tree.push({ path: 'moodboard/data.json', mode: '100644', type: 'blob', sha: await blob(b64encode(JSON.stringify(out, null, 2))) });
-    const newTree = await gh('POST', '/repos/' + OWNER + '/' + REPO + '/git/trees', { base_tree: commit.tree.sha, tree });
-    const newCommit = await gh('POST', '/repos/' + OWNER + '/' + REPO + '/git/commits', {
-      message: 'Moodboard: update via admin',
-      tree: newTree.sha, parents: [commitSha]
-    });
-    await gh('PATCH', '/repos/' + OWNER + '/' + REPO + '/git/refs/heads/' + BRANCH, { sha: newCommit.sha });
 
+    prog('Saving moodboard…');
+    await api('save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: out, password: PW }) });
+
+    if (newPass) { PW = newPass; sessionStorage.setItem('mb_pw', PW); newPass = ''; }
     prog('');
     data = out; pending = {};
     showMsg($('saveMsg'), true, '✅ Moodboard published! The site updates in about 2 minutes.<br><a href="https://itssmadd.com/moodboard/" target="_blank" rel="noopener">View the moodboard →</a>');
@@ -452,8 +440,12 @@ $('btnSave').onclick = async () => {
   $('btnSave').disabled = false;
 };
 
-// auto-login if token saved
-if (TOKEN) tryLogin(true);
+// auto-unlock if the password is saved for this session
+if (PW) {
+  $('whoLine').textContent = 'Unlocked for this session — no token needed.';
+  $('step1').classList.remove('on'); $('step2').classList.add('on');
+  loadData();
+}
 </script>
 </body>
 </html>
