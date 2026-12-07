@@ -64,13 +64,34 @@
     footer { text-align: center; color: #999; font-size: 13px; padding: 30px 20px 40px; border-top: 1px solid #eee; max-width: 1080px; margin: 0 auto; }
     footer a.edit-link { display: inline-block; margin-top: 10px; font-size: 12px; color: #aaa; }
     .loading { text-align: center; color: #999; padding: 60px 0; font-size: 14px; }
+    body.locked header.top, body.locked main, body.locked footer { display: none; }
+    #gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .gate-card { max-width: 360px; width: 100%; text-align: center; }
+    .gate-logo { font-family: 'Cormorant', Georgia, serif; font-size: 26px; font-weight: 600; letter-spacing: .12em; margin-bottom: 26px; }
+    .gate-card h2 { font-family: 'Cormorant', Georgia, serif; font-size: 34px; font-weight: 600; margin-bottom: 8px; }
+    .gate-card p { font-size: 14px; color: #666; margin-bottom: 18px; line-height: 1.6; }
+    .gate-card input { width: 100%; padding: 13px 14px; border: 1px solid #ddd; border-radius: 10px; font: 400 15px 'Inter', sans-serif; margin-bottom: 10px; }
+    .gate-card button { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1a1a1a; color: #fff; font: 600 15px 'Inter', sans-serif; cursor: pointer; }
+    .gate-err { color: #c8102e !important; margin-top: 12px; margin-bottom: 0; }
     @media (max-width: 720px) {
       .duo, .carousel { grid-template-columns: 1fr; }
       header.top { flex-wrap: wrap; gap: 12px; }
     }
   </style>
 </head>
-<body>
+<body class="locked">
+  <div id="gate" hidden>
+    <div class="gate-card">
+      <div class="gate-logo">ITSSMADD</div>
+      <h2>Private moodboard</h2>
+      <p>Enter the password to open this moodboard.</p>
+      <form id="gateForm">
+        <input type="password" id="gatePass" placeholder="Password" autocomplete="off" />
+        <button type="submit">Open moodboard</button>
+      </form>
+      <p class="gate-err" id="gateErr" hidden>Wrong password, try again.</p>
+    </div>
+  </div>
   <header class="top">
     <a class="logo" href="/">ITSSMADD</a>
     <nav class="switcher" id="switcher" aria-label="Models"></nav>
@@ -79,6 +100,7 @@
       <menu>
         <li><button type="button" id="exportPdf">Export as PDF</button></li>
         <li><button type="button" id="exportImages">Export my images</button></li>
+        <li><button type="button" id="lockPage">Lock moodboard</button></li>
       </menu>
     </div>
   </header>
@@ -227,11 +249,45 @@
       });
     }
 
+
+    async function sha256Hex(str) {
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+
+    function showGate() {
+      document.body.classList.add('locked');
+      document.getElementById('gate').hidden = false;
+      document.getElementById('gatePass').focus();
+    }
+    function unlock() {
+      sessionStorage.setItem('moodboard-unlocked', '1');
+      document.getElementById('gate').hidden = true;
+      document.body.classList.remove('locked');
+      render();
+    }
+    document.getElementById('gateForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var err = document.getElementById('gateErr');
+      err.hidden = true;
+      try {
+        var hash = await sha256Hex(document.getElementById('gatePass').value);
+        if (hash === DATA.passwordHash) { unlock(); }
+        else { err.hidden = false; document.getElementById('gatePass').value = ''; }
+      } catch (e2) {
+        err.textContent = 'This browser cannot check the password — please open the link in Safari or Chrome.';
+        err.hidden = false;
+      }
+    });
     // Tools menu
     document.getElementById('toolsBtn').addEventListener('click', function () {
       document.getElementById('tools').classList.toggle('open');
     });
     document.getElementById('exportPdf').addEventListener('click', function () { window.print(); });
+    document.getElementById('lockPage').addEventListener('click', function () {
+      sessionStorage.removeItem('moodboard-unlocked');
+      location.reload();
+    });
     document.getElementById('exportImages').addEventListener('click', function () {
       var total = 0;
       (DATA.models || []).forEach(function (m) {
@@ -251,9 +307,15 @@
       .then(function (json) {
         DATA = json;
         if (!DATA.models) DATA.models = [];
-        render();
+        if (DATA.passwordHash && sessionStorage.getItem('moodboard-unlocked') !== '1') {
+          showGate();
+        } else {
+          document.body.classList.remove('locked');
+          render();
+        }
       })
       .catch(function (e) {
+        document.body.classList.remove('locked');
         document.getElementById('main').innerHTML =
           '<p class="loading">Could not load the moodboard: ' + esc(e.message) + '</p>';
       });

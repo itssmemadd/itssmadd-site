@@ -100,6 +100,10 @@ async function gh(method, path, body) {
 }
 function showMsg(el, ok, txt) { el.innerHTML = '<div class="' + (ok ? 'ok' : 'err') + '">' + txt + '</div>'; }
 const b64decode = s => decodeURIComponent(escape(atob(s)));
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
 const b64encode = s => btoa(unescape(encodeURIComponent(s)));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -125,7 +129,7 @@ function defaultModel(n) {
 }
 function defaultData() {
   return {
-    title: 'TEST SHOOT', subtitle: 'Private moodboard — date and location to be added', accent: '#e8491d',
+    title: 'TEST SHOOT', subtitle: 'Private moodboard — date and location to be added', accent: '#e8491d', passwordHash: '',
     models: [defaultModel(1), defaultModel(2)]
   };
 }
@@ -163,6 +167,7 @@ async function loadData() {
     data = defaultData(); // no data.json yet — start from the template
   }
   if (!data.models) data.models = [defaultModel(1), defaultModel(2)];
+  if (!('passwordHash' in data)) data.passwordHash = '';
   data.models.forEach(m => {
     if (!m.makeup) m.makeup = { description: '', photos: [] };
     if (!m.hair) m.hair = { description: '', photos: [] };
@@ -231,6 +236,10 @@ function renderEditor() {
   let h = '<h2>Page</h2>' +
     '<label class="lbl">Title</label><input type="text" data-path="title" value="' + esc(data.title) + '">' +
     '<label class="lbl">Subtitle</label><input type="text" data-path="subtitle" value="' + esc(data.subtitle) + '">' +
+    '<label class="lbl">Moodboard password (the model types this to open the page)</label>' +
+    '<div class="row-flex"><input type="password" id="mbPass" placeholder="New password — leave empty to keep the current one" autocomplete="off">' +
+    '<button type="button" class="btn-small" id="btnSetPass">Set password</button></div>' +
+    '<p class="warn" id="passState">' + (data.passwordHash ? 'A password is set — only people with the password can open the moodboard.' : 'No password set yet — anyone with the link can open the moodboard.') + '</p>' +
     '<label class="lbl">Accent color (links, Pinterest links)</label>' +
     '<div class="accent-row"><input type="color" id="accentColor" value="' + esc(data.accent || '#e8491d') + '">' +
     '<input type="text" id="accentHex" value="' + esc(data.accent || '#e8491d') + '"></div>';
@@ -286,6 +295,21 @@ document.addEventListener('change', e => {
       if (col) col.value = t.value.trim();
     } else {
       t.value = data.models[mi].outfits[oi].colors[ci];
+    }
+  }
+});
+
+// --- set moodboard password (applies on Save & publish) ---
+document.addEventListener('click', async e => {
+  if (e.target && e.target.id === 'btnSetPass') {
+    const v = ($('mbPass') || {}).value || '';
+    if (!v.trim()) { $('passState').textContent = 'Type a new password first.'; return; }
+    try {
+      data.passwordHash = await sha256Hex(v.trim());
+      $('mbPass').value = '';
+      $('passState').textContent = 'New password ready — press Save & publish to apply it.';
+    } catch (err) {
+      $('passState').textContent = 'Could not set the password in this browser: ' + err.message;
     }
   }
 });
