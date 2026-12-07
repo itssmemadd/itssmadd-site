@@ -26,11 +26,14 @@
     .tools { position: relative; }
     .tools > button { border: 1px solid #ddd; background: #fff; font: 500 13px 'Inter', sans-serif; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
     .tools menu { display: none; position: fixed; top: 70px; right: 12px; width: min(300px, calc(100vw - 24px)); list-style: none; background: #fff; border: 1px solid #e5e2dc; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 6px; z-index: 50; }
-    .tools menu a { display: block; width: 100%; text-align: left; font: 400 14px 'Inter', sans-serif; padding: 10px 12px; border-radius: 6px; color: #1a1a1a; }
+    .tools menu a { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: 400 15px 'Inter', sans-serif; padding: 13px 12px; border-radius: 6px; color: #1a1a1a; }
+    .tools menu a svg { flex: none; width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tools menu a:hover { background: #f6f4f1; text-decoration: none; }
     .tools.open menu { display: block; }
-    .tools menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; font: 400 14px 'Inter', sans-serif; padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+    .tools menu button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; font: 400 15px 'Inter', sans-serif; padding: 13px 12px; border-radius: 6px; cursor: pointer; }
     .tools menu button:hover { background: #f6f4f1; }
+    .tools menu button svg { flex: none; width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tools menu .sep { height: 1px; background: #e5e2dc; margin: 6px 4px; list-style: none; }
     main { max-width: 1080px; margin: 0 auto; padding: 10px 20px 60px; }
     h1 { font-family: 'Cormorant', Georgia, serif; font-size: clamp(34px, 6vw, 54px); font-weight: 600; text-align: center; letter-spacing: .04em; }
     .subtitle { text-align: center; margin-top: 8px; font-size: 14px; color: #666; }
@@ -101,10 +104,11 @@
     <div class="tools" id="tools">
       <button type="button" id="toolsBtn">Tools ▾</button>
       <menu>
-        <li><a href="admin.html">Add / edit photos</a></li>
-        <li><button type="button" id="exportPdf">Export as PDF</button></li>
-        <li><button type="button" id="exportImages">Export my images</button></li>
-        <li><button type="button" id="lockPage">Lock moodboard</button></li>
+        <li><button type="button" id="exportPdf"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Export as PDF</button></li>
+        <li><button type="button" id="exportImages"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Export my images</button></li>
+        <li><a href="admin.html"><svg viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M6 13l6-6 6 6"/><path d="M4 3h16"/></svg>Import images</a></li>
+        <li class="sep"></li>
+        <li><button type="button" id="lockPage"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock moodboard</button></li>
       </menu>
     </div>
   </header>
