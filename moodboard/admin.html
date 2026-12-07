@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moodboard editor — itssmadd</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, system-ui, sans-serif; background: #111; color: #eee; min-height: 100vh; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  .sub { color: #999; font-size: 13px; margin-bottom: 24px; }
+  .card { background: #1c1c1e; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin-bottom: 12px; color: #fff; }
+  .card h3 { font-size: 14px; margin: 18px 0 10px; color: #fff; }
+  .card h4 { font-size: 14px; margin: 14px 0 8px; color: #ddd; }
+  label.lbl { display: block; font-size: 13px; color: #aaa; margin: 12px 0 6px; }
+  input[type=password], input[type=text], textarea, select {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #333;
+    background: #2c2c2e; color: #fff; font-size: 15px;
+  }
+  textarea { min-height: 64px; resize: vertical; line-height: 1.5; }
+  .btn { display: block; width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+  .btn-go { background: #0a84ff; color: #fff; }
+  .btn-go:disabled { background: #333; color: #777; cursor: wait; }
+  .btn-out { background: transparent; color: #ff453a; border: 1px solid #ff453a; font-size: 14px; padding: 10px; }
+  .btn-small { display: inline-block; width: auto; padding: 8px 14px; font-size: 13px; margin-top: 8px; background: #2c2c2e; color: #eee; border: 1px solid #444; border-radius: 10px; cursor: pointer; }
+  .btn-danger { background: transparent; color: #ff453a; border: 1px solid #ff453a; }
+  input[type=file] { display: none; }
+  .pick { display: block; border: 2px dashed #444; border-radius: 12px; padding: 18px 12px; text-align: center; color: #aaa; font-size: 15px; cursor: pointer; margin-top: 8px; }
+  .ok { background: #12351f; border: 1px solid #30d158; color: #30d158; border-radius: 12px; padding: 14px; margin-top: 12px; font-size: 14px; word-break: break-word; }
+  .ok a { color: #30d158; }
+  .err { background: #3a1515; border: 1px solid #ff453a; color: #ff9f98; border-radius: 12px; padding: 14px; margin-top: 12px; font-size: 14px; word-break: break-word; }
+  .step { display: none; }
+  .step.on { display: block; }
+  .who { font-size: 13px; color: #30d158; margin-bottom: 12px; }
+  .prog { font-size: 13px; color: #0a84ff; margin-top: 10px; }
+  .warn { font-size: 12px; color: #888; margin-top: 14px; line-height: 1.5; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .thumb { position: relative; width: 76px; height: 100px; border-radius: 8px; overflow: hidden; background: #2c2c2e; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(255,69,58,.85); color: #fff; font-size: 15px; cursor: pointer; }
+  .thumb .tag { position: absolute; left: 4px; bottom: 4px; font-size: 10px; background: rgba(0,0,0,.6); color: #fff; padding: 2px 6px; border-radius: 6px; }
+  .swatch-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .swatch-row input[type=color] { width: 44px; height: 40px; padding: 2px; border: 1px solid #333; border-radius: 8px; background: #2c2c2e; cursor: pointer; }
+  .swatch-row input[type=text] { flex: 1; }
+  .swatch-row button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid #ff453a; background: transparent; color: #ff453a; font-size: 16px; cursor: pointer; }
+  .outfit { border: 1px solid #333; border-radius: 12px; padding: 14px; margin-top: 14px; }
+  .model-block { border-top: 1px solid #333; margin-top: 20px; padding-top: 8px; }
+  .accent-row { display: flex; align-items: center; gap: 10px; }
+  .accent-row input[type=color] { width: 52px; height: 44px; padding: 2px; border: 1px solid #333; border-radius: 8px; background: #2c2c2e; cursor: pointer; }
+  .accent-row input[type=text] { flex: 1; }
+  .row-flex { display: flex; gap: 8px; align-items: flex-end; }
+  .row-flex input { flex: 1; }
+</style>
+</head>
+<body>
+<h1>🎨 Moodboard editor</h1>
+<p class="sub">Edit your private moodboard from your phone — photos, times, colors, text.</p>
+
+<!-- STEP 1: token -->
+<div class="card step on" id="step1">
+  <h2>1. Sign in with GitHub</h2>
+  <label class="lbl" for="token">Access token (kept on your phone only)</label>
+  <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+  <button class="btn btn-go" id="btnLogin">Sign in</button>
+  <div id="loginMsg"></div>
+  <p class="warn">Create your token on github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens (repo <b>itssmadd-site</b>, Contents: Read &amp; write).<br>Use the same token as /admin — if you already signed in there on this phone, you are signed in here too.</p>
+</div>
+
+<!-- STEP 2: editor -->
+<div class="card step" id="step2">
+  <div class="who" id="whoLine"></div>
+  <div id="editor"></div>
+  <button class="btn btn-go" id="btnSave">Save &amp; publish</button>
+  <div class="prog" id="prog"></div>
+  <div id="saveMsg"></div>
+  <p class="warn">Removing a photo here only removes it from the moodboard — the image file stays in the repo.<br>
+  <a href="https://itssmadd.com/moodboard/" target="_blank" rel="noopener" style="color:#0a84ff">View the moodboard →</a></p>
+  <button class="btn btn-out" id="btnLogout" style="margin-top:18px">Sign out (deletes the token)</button>
+</div>
+
+<script>
+'use strict';
+const OWNER = 'itssmemadd', REPO = 'itssmadd-site', BRANCH = 'main';
+const API = 'https://api.github.com';
+const RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/moodboard/';
+let TOKEN = localStorage.getItem('gh_admin_token') || '';
+let data = null;              // moodboard data.json content
+let pending = {};             // slotKey -> [{name, b64, ext, preview}]
+
+const $ = id => document.getElementById(id);
+const headers = () => ({ 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' });
+async function gh(method, path, body) {
+  const r = await fetch(API + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text();
+  let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.message) || ('Error ' + r.status));
+  return j;
+}
+function showMsg(el, ok, txt) { el.innerHTML = '<div class="' + (ok ? 'ok' : 'err') + '">' + txt + '</div>'; }
+const b64decode = s => decodeURIComponent(escape(atob(s)));
+const b64encode = s => btoa(unescape(encodeURIComponent(s)));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function defaultOutfit(n) {
+  return { title: 'Outfit ' + n, location: 'Location — to be added', description: 'Outfit description to be added.', colors: ['#e8b4b8'], accessories: 'Accessories — to be added.', shoes: 'Shoes — to be added.', photos: [] };
+}
+const MODEL_COLORS = [
+  [['#e8b4b8', '#f3ebdd', '#141414'], ['#c8102e', '#f5f0e6'], ['#1e4f9c', '#f5f0e6'], ['#efe9d6', '#5c4a32'], ['#6b6b4b', '#6e3b2f']],
+  [['#e8b4b8', '#f3ebdd'], ['#141414'], ['#c0c0c8', '#c9a86a'], ['#e8b32a', '#f3e3a0'], ['#c8b79a', '#b07a3e']]
+];
+function defaultModel(n) {
+  const outfits = [1, 2, 3, 4, 5].map(i => {
+    const o = defaultOutfit(i);
+    o.colors = MODEL_COLORS[n - 1][i - 1].slice();
+    return o;
+  });
+  return {
+    name: 'Model ' + n, time: 'Shoot — to be added',
+    makeup: { description: 'Makeup description to be added.', photos: [] },
+    hair: { description: 'Hair description to be added.', photos: [] },
+    outfits
+  };
+}
+function defaultData() {
+  return {
+    title: 'TEST SHOOT', subtitle: 'Private moodboard — date and location to be added', accent: '#e8491d',
+    models: [defaultModel(1), defaultModel(2)]
+  };
+}
+
+// --- login ---
+async function tryLogin(silent) {
+  if (!TOKEN) return false;
+  try {
+    const u = await gh('GET', '/user');
+    $('whoLine').textContent = 'Signed in: ' + u.login;
+    $('step1').classList.remove('on'); $('step2').classList.add('on');
+    await loadData();
+    return true;
+  } catch (e) {
+    if (!silent) showMsg($('loginMsg'), false, 'Invalid token: ' + e.message);
+    return false;
+  }
+}
+$('btnLogin').onclick = async () => {
+  TOKEN = $('token').value.trim();
+  if (!TOKEN) return;
+  $('btnLogin').disabled = true;
+  const ok = await tryLogin(false);
+  if (ok) localStorage.setItem('gh_admin_token', TOKEN);
+  $('btnLogin').disabled = false;
+};
+$('btnLogout').onclick = () => { localStorage.removeItem('gh_admin_token'); location.reload(); };
+
+// --- load data.json ---
+async function loadData() {
+  try {
+    const cur = await gh('GET', '/repos/' + OWNER + '/' + REPO + '/contents/moodboard/data.json?ref=' + BRANCH);
+    data = JSON.parse(b64decode(cur.content.replace(/\n/g, '')));
+  } catch (e) {
+    data = defaultData(); // no data.json yet — start from the template
+  }
+  if (!data.models) data.models = [defaultModel(1), defaultModel(2)];
+  data.models.forEach(m => {
+    if (!m.makeup) m.makeup = { description: '', photos: [] };
+    if (!m.hair) m.hair = { description: '', photos: [] };
+    if (!m.outfits) m.outfits = [defaultOutfit(1)];
+    m.outfits.forEach(o => { if (!o.photos) o.photos = []; if (!o.colors) o.colors = []; });
+  });
+  pending = {};
+  renderEditor();
+}
+
+// --- path helpers ---
+function getPath(path) {
+  return path.split('.').reduce((o, k) => (o == null ? o : o[k]), data);
+}
+function setPath(path, value) {
+  const keys = path.split('.');
+  let o = data;
+  for (let i = 0; i < keys.length - 1; i++) o = o[keys[i]];
+  o[keys[keys.length - 1]] = value;
+}
+
+// --- photo slots ---
+// slotKey examples: "0.makeup.photos", "0.outfits.2.photos"
+function slotLabel(slotKey) {
+  const parts = slotKey.split('.');
+  const mi = parseInt(parts[1], 10);
+  if (parts[2] === 'makeup') return 'Model ' + (mi + 1) + ' — Makeup';
+  if (parts[2] === 'hair') return 'Model ' + (mi + 1) + ' — Hair';
+  return 'Model ' + (mi + 1) + ' — ' + (data.models[mi].outfits[parseInt(parts[3], 10)] || {}).title;
+}
+function slotHtml(slotKey) {
+  const photos = getPath(slotKey) || [];
+  const pend = pending[slotKey] || [];
+  let thumbs = '';
+  photos.forEach((p, i) => {
+    thumbs += '<div class="thumb"><img src="' + esc(RAW + p) + '" alt="" loading="lazy">' +
+      '<button type="button" data-action="remove-photo" data-slot="' + esc(slotKey) + '" data-idx="' + i + '" data-kind="saved">✕</button></div>';
+  });
+  pend.forEach((p, i) => {
+    thumbs += '<div class="thumb"><img src="' + esc(p.preview) + '" alt="" loading="lazy">' +
+      '<span class="tag">new</span>' +
+      '<button type="button" data-action="remove-photo" data-slot="' + esc(slotKey) + '" data-idx="' + i + '" data-kind="new">✕</button></div>';
+  });
+  const inputId = 'file-' + slotKey.replace(/\./g, '-');
+  return '<label class="lbl">' + esc(slotLabel(slotKey)) + ' photos (' + (photos.length + pend.length) + ')</label>' +
+    '<div class="thumbs">' + thumbs + '</div>' +
+    '<label class="pick" for="' + inputId + '">+ Add photos</label>' +
+    '<input type="file" class="slot-file" id="' + inputId + '" data-slot="' + esc(slotKey) + '" accept="image/*" multiple>';
+}
+
+// --- colors editor ---
+function colorsHtml(mi, oi) {
+  const colors = data.models[mi].outfits[oi].colors || [];
+  let rows = '';
+  colors.forEach((c, ci) => {
+    rows += '<div class="swatch-row">' +
+      '<input type="color" class="swatch-color" data-mi="' + mi + '" data-oi="' + oi + '" data-ci="' + ci + '" value="' + esc(c) + '">' +
+      '<input type="text" class="swatch-hex" data-mi="' + mi + '" data-oi="' + oi + '" data-ci="' + ci + '" value="' + esc(c) + '">' +
+      '<button type="button" data-action="del-color" data-mi="' + mi + '" data-oi="' + oi + '" data-ci="' + ci + '">✕</button></div>';
+  });
+  return rows + '<button type="button" class="btn-small" data-action="add-color" data-mi="' + mi + '" data-oi="' + oi + '">+ Add color</button>';
+}
+
+// --- full editor render ---
+function renderEditor() {
+  let h = '<h2>Page</h2>' +
+    '<label class="lbl">Title</label><input type="text" data-path="title" value="' + esc(data.title) + '">' +
+    '<label class="lbl">Subtitle</label><input type="text" data-path="subtitle" value="' + esc(data.subtitle) + '">' +
+    '<label class="lbl">Accent color (links, Pinterest links)</label>' +
+    '<div class="accent-row"><input type="color" id="accentColor" value="' + esc(data.accent || '#e8491d') + '">' +
+    '<input type="text" id="accentHex" value="' + esc(data.accent || '#e8491d') + '"></div>';
+
+  data.models.forEach((m, mi) => {
+    h += '<div class="model-block"><h2>Model ' + (mi + 1) + '</h2>' +
+      '<label class="lbl">Name</label><input type="text" data-path="models.' + mi + '.name" value="' + esc(m.name) + '">' +
+      '<label class="lbl">Shoot time (leave empty to hide it on the page)</label>' +
+      '<div class="row-flex"><input type="text" data-path="models.' + mi + '.time" value="' + esc(m.time || '') + '" placeholder="e.g. Shoot 09:00 – 11:00">' +
+      '<button type="button" class="btn-small" data-action="clear-time" data-mi="' + mi + '">Clear time</button></div>' +
+      '<label class="lbl">Makeup description</label><textarea data-path="models.' + mi + '.makeup.description">' + esc(m.makeup.description) + '</textarea>' +
+      slotHtml('models.' + mi + '.makeup.photos') +
+      '<label class="lbl">Hair description</label><textarea data-path="models.' + mi + '.hair.description">' + esc(m.hair.description) + '</textarea>' +
+      slotHtml('models.' + mi + '.hair.photos');
+
+    m.outfits.forEach((o, oi) => {
+      h += '<div class="outfit"><h4>' + esc(o.title || ('Outfit ' + (oi + 1))) + '</h4>' +
+        '<label class="lbl">Outfit title</label><input type="text" data-path="models.' + mi + '.outfits.' + oi + '.title" value="' + esc(o.title) + '">' +
+        '<label class="lbl">Location</label><input type="text" data-path="models.' + mi + '.outfits.' + oi + '.location" value="' + esc(o.location || '') + '">' +
+        '<label class="lbl">Description</label><textarea data-path="models.' + mi + '.outfits.' + oi + '.description">' + esc(o.description || '') + '</textarea>' +
+        '<label class="lbl">Colors</label>' + colorsHtml(mi, oi) +
+        '<label class="lbl">Accessories</label><input type="text" data-path="models.' + mi + '.outfits.' + oi + '.accessories" value="' + esc(o.accessories || '') + '">' +
+        '<label class="lbl">Shoes</label><input type="text" data-path="models.' + mi + '.outfits.' + oi + '.shoes" value="' + esc(o.shoes || '') + '">' +
+        slotHtml('models.' + mi + '.outfits.' + oi + '.photos') +
+        '<button type="button" class="btn-small btn-danger" data-action="del-outfit" data-mi="' + mi + '" data-oi="' + oi + '">Delete this outfit</button></div>';
+    });
+    h += '<button type="button" class="btn-small" data-action="add-outfit" data-mi="' + mi + '"' +
+      (m.outfits.length >= 6 ? ' disabled' : '') + '>+ Add outfit (max 6)</button></div>';
+  });
+  $('editor').innerHTML = h;
+}
+
+// --- live text edits (no re-render, keeps focus) ---
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('[data-path]')) setPath(t.dataset.path, t.value);
+  if (t.id === 'accentColor') { data.accent = t.value; $('accentHex').value = t.value; }
+  if (t.id === 'accentHex') { data.accent = t.value; if (/^#[0-9a-fA-F]{6}$/.test(t.value)) $('accentColor').value = t.value; }
+  if (t.classList.contains('swatch-color')) {
+    const { mi, oi, ci } = t.dataset;
+    data.models[mi].outfits[oi].colors[ci] = t.value;
+    const hex = document.querySelector('.swatch-hex[data-mi="' + mi + '"][data-oi="' + oi + '"][data-ci="' + ci + '"]');
+    if (hex) hex.value = t.value;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.classList.contains('swatch-hex')) {
+    const { mi, oi, ci } = t.dataset;
+    if (/^#[0-9a-fA-F]{6}$/.test(t.value.trim())) {
+      data.models[mi].outfits[oi].colors[ci] = t.value.trim();
+      const col = document.querySelector('.swatch-color[data-mi="' + mi + '"][data-oi="' + oi + '"][data-ci="' + ci + '"]');
+      if (col) col.value = t.value.trim();
+    } else {
+      t.value = data.models[mi].outfits[oi].colors[ci];
+    }
+  }
+});
+
+// --- structural actions ---
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  const mi = parseInt(btn.dataset.mi, 10), oi = parseInt(btn.dataset.oi, 10), ci = parseInt(btn.dataset.ci, 10);
+  if (a === 'clear-time') {
+    data.models[mi].time = '';
+    const inp = document.querySelector('input[data-path="models.' + mi + '.time"]');
+    if (inp) inp.value = '';
+  } else if (a === 'add-color') {
+    data.models[mi].outfits[oi].colors.push('#e8b4b8');
+    renderEditor();
+  } else if (a === 'del-color') {
+    data.models[mi].outfits[oi].colors.splice(ci, 1);
+    renderEditor();
+  } else if (a === 'add-outfit') {
+    if (data.models[mi].outfits.length < 6) {
+      data.models[mi].outfits.push(defaultOutfit(data.models[mi].outfits.length + 1));
+      renderEditor();
+    }
+  } else if (a === 'del-outfit') {
+    if (confirm('Delete this outfit?')) {
+      data.models[mi].outfits.splice(oi, 1);
+      renderEditor();
+    }
+  } else if (a === 'remove-photo') {
+    const slot = btn.dataset.slot, idx = parseInt(btn.dataset.idx, 10);
+    if (btn.dataset.kind === 'saved') {
+      if (confirm('Remove this photo from the moodboard?')) {
+        getPath(slot).splice(idx, 1);
+        renderEditor();
+      }
+    } else {
+      (pending[slot] || []).splice(idx, 1);
+      renderEditor();
+    }
+  }
+});
+
+// --- photo picking + resize (same as /admin) ---
+function resize(file, maxW) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, maxW / img.width);
+      const w = Math.round(img.width * r), h = Math.round(img.height * r);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      c.toBlob(b => {
+        if (b && b.type === 'image/webp') {
+          const fr = new FileReader();
+          fr.onload = () => res({ b64: fr.result.split(',')[1], w, h, ext: 'webp' });
+          fr.onerror = rej; fr.readAsDataURL(b);
+        } else {
+          c.toBlob(b2 => {
+            const fr2 = new FileReader();
+            fr2.onload = () => res({ b64: fr2.result.split(',')[1], w, h, ext: 'jpg' });
+            fr2.onerror = rej; fr2.readAsDataURL(b2);
+          }, 'image/jpeg', 0.85);
+        }
+      }, 'image/webp', 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+document.addEventListener('change', async e => {
+  const inp = e.target;
+  if (!inp.classList || !inp.classList.contains('slot-file')) return;
+  const slot = inp.dataset.slot;
+  const files = [...inp.files];
+  if (!files.length) return;
+  const ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const slug = slot.replace('models.', 'm').replace(/\./g, '-').replace('-photos', '');
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const web = await resize(files[i], 1600);
+      const name = 'moodboard-' + slug + '-' + ts + '-' + Date.now().toString(36).slice(-6) + '-' + (i + 1) + '.' + web.ext;
+      (pending[slot] = pending[slot] || []).push({ name, b64: web.b64, ext: web.ext, preview: URL.createObjectURL(files[i]) });
+    }
+  } catch (err) {
+    showMsg($('saveMsg'), false, 'Could not read a photo: ' + err.message);
+  }
+  inp.value = '';
+  renderEditor();
+});
+
+// --- save & publish: one commit with data.json + new images ---
+$('btnSave').onclick = async () => {
+  $('btnSave').disabled = true; $('saveMsg').innerHTML = '';
+  const prog = t => $('prog').textContent = t;
+  try {
+    // Deep copy so a failed save never leaves dangling photo paths in the editor
+    const out = JSON.parse(JSON.stringify(data));
+    const uploads = [];
+    Object.keys(pending).forEach(slot => {
+      (pending[slot] || []).forEach(p => {
+        uploads.push({ slot, name: p.name, b64: p.b64 });
+        const arr = slot.split('.').reduce((o, k) => o[k], out);
+        arr.push('images/' + p.name);
+      });
+    });
+
+    prog('Preparing commit…');
+    const ref = await gh('GET', '/repos/' + OWNER + '/' + REPO + '/git/ref/heads/' + BRANCH);
+    const commitSha = ref.object.sha;
+    const commit = await gh('GET', '/repos/' + OWNER + '/' + REPO + '/git/commits/' + commitSha);
+    async function blob(b64) {
+      const b = await gh('POST', '/repos/' + OWNER + '/' + REPO + '/git/blobs', { content: b64, encoding: 'base64' });
+      return b.sha;
+    }
+    const tree = [];
+    for (let i = 0; i < uploads.length; i++) {
+      prog('Uploading photo ' + (i + 1) + '/' + uploads.length + '…');
+      tree.push({ path: 'moodboard/images/' + uploads[i].name, mode: '100644', type: 'blob', sha: await blob(uploads[i].b64) });
+    }
+    prog('Saving moodboard…');
+    tree.push({ path: 'moodboard/data.json', mode: '100644', type: 'blob', sha: await blob(b64encode(JSON.stringify(out, null, 2))) });
+    const newTree = await gh('POST', '/repos/' + OWNER + '/' + REPO + '/git/trees', { base_tree: commit.tree.sha, tree });
+    const newCommit = await gh('POST', '/repos/' + OWNER + '/' + REPO + '/git/commits', {
+      message: 'Moodboard: update via admin',
+      tree: newTree.sha, parents: [commitSha]
+    });
+    await gh('PATCH', '/repos/' + OWNER + '/' + REPO + '/git/refs/heads/' + BRANCH, { sha: newCommit.sha });
+
+    prog('');
+    data = out; pending = {};
+    showMsg($('saveMsg'), true, '✅ Moodboard published! The site updates in about 2 minutes.<br><a href="https://itssmadd.com/moodboard/" target="_blank" rel="noopener">View the moodboard →</a>');
+    renderEditor();
+  } catch (e) {
+    prog('');
+    showMsg($('saveMsg'), false, 'Error: ' + e.message);
+  }
+  $('btnSave').disabled = false;
+};
+
+// auto-login if token saved
+if (TOKEN) tryLogin(true);
+</script>
+</body>
+</html>

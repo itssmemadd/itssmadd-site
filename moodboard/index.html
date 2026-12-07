@@ -11,9 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
+    :root { --accent: #e8491d; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Inter', system-ui, sans-serif; color: #1a1a1a; background: #fff; }
-    a { color: #e8491d; text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     header.top { display: flex; justify-content: space-between; align-items: center; max-width: 1080px; margin: 0 auto; padding: 18px 20px; }
     .logo { font-family: 'Cormorant', Georgia, serif; font-size: 26px; font-weight: 600; letter-spacing: .12em; color: #1a1a1a; }
@@ -39,8 +40,9 @@
     .duo h3, .tenues h3 { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
     .duo p.desc { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
     .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .ph { position: relative; aspect-ratio: 3/4; background: #f2f0ec; border: 1px dashed #cfc9bd; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; color: #999; font-size: 13px; padding: 10px; }
-    .ph button { position: absolute; left: 8px; bottom: 8px; border: 0; background: rgba(255,255,255,.9); font: 500 11px 'Inter', sans-serif; padding: 5px 9px; border-radius: 999px; cursor: pointer; }
+    .ph { position: relative; aspect-ratio: 3/4; background: #f2f0ec; border: 1px dashed #cfc9bd; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; color: #999; font-size: 13px; padding: 10px; overflow: hidden; }
+    .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ph button { position: absolute; left: 8px; bottom: 8px; border: 0; background: rgba(255,255,255,.9); font: 500 11px 'Inter', sans-serif; padding: 5px 9px; border-radius: 999px; cursor: pointer; z-index: 1; }
     .pinlink { display: inline-block; margin-top: 12px; font-size: 13px; }
     .tenues { margin-bottom: 20px; }
     .carousel { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
@@ -52,14 +54,16 @@
     .outfit p { font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
     .outfit .meta { font-size: 14px; line-height: 1.7; color: #444; }
     .outfit .meta b { color: #1a1a1a; }
-    .swatches { display: flex; gap: 8px; margin: 12px 0; }
+    .swatches { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
     .swatches span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
     .nav { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
     .nav button.arrow { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #ddd; background: #fff; font-size: 16px; cursor: pointer; }
-    .nav .nums { display: flex; gap: 6px; }
+    .nav .nums { display: flex; gap: 6px; flex-wrap: wrap; }
     .nav .nums button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ddd; background: #fff; font: 600 13px 'Inter', sans-serif; cursor: pointer; }
     .nav .nums button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
     footer { text-align: center; color: #999; font-size: 13px; padding: 30px 20px 40px; border-top: 1px solid #eee; max-width: 1080px; margin: 0 auto; }
+    footer a.edit-link { display: inline-block; margin-top: 10px; font-size: 12px; color: #aaa; }
+    .loading { text-align: center; color: #999; padding: 60px 0; font-size: 14px; }
     @media (max-width: 720px) {
       .duo, .carousel { grid-template-columns: 1fr; }
       header.top { flex-wrap: wrap; gap: 12px; }
@@ -69,223 +73,190 @@
 <body>
   <header class="top">
     <a class="logo" href="/">ITSSMADD</a>
-    <nav class="switcher" aria-label="Models">
-      <button class="active" data-model="model-1">Model 1</button>
-      <button data-model="model-2">Model 2</button>
-    </nav>
+    <nav class="switcher" id="switcher" aria-label="Models"></nav>
     <div class="tools" id="tools">
-      <button type="button" onclick="document.getElementById('tools').classList.toggle('open')">Tools ▾</button>
+      <button type="button" id="toolsBtn">Tools ▾</button>
       <menu>
-        <li><button type="button" onclick="window.print()">Export as PDF</button></li>
-        <li><button type="button" onclick="alert('Add your photos first, then export them from the gallery.')">Export my images</button></li>
+        <li><button type="button" id="exportPdf">Export as PDF</button></li>
+        <li><button type="button" id="exportImages">Export my images</button></li>
       </menu>
     </div>
   </header>
 
-  <main>
-    <h1>TEST SHOOT</h1>
-    <p class="subtitle">Private moodboard — date and location to be added</p>
-
-    <!-- ============ MODÈLE 1 ============ -->
-    <section class="model active" id="model-1">
-      <div class="model-head"><h2>Model 1</h2><span class="time">Shoot — to be added</span></div>
-
-      <div class="duo">
-        <div>
-          <h3>Makeup</h3>
-          <p class="desc">Makeup description to be added.</p>
-          <div class="photos">
-            <div class="ph">Photo 1<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 2<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 3<button type="button">Enlarge</button></div>
-          </div>
-          <a class="pinlink" href="https://www.pinterest.com/search/pins/?q=makeup%20inspiration" target="_blank" rel="noopener">More ideas on Pinterest ↗</a>
-        </div>
-        <div>
-          <h3>Hair</h3>
-          <p class="desc">Hair description to be added.</p>
-          <div class="photos">
-            <div class="ph">Photo 1<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 2<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 3<button type="button">Enlarge</button></div>
-          </div>
-          <a class="pinlink" href="https://www.pinterest.com/search/pins/?q=hairstyle%20inspiration" target="_blank" rel="noopener">More ideas on Pinterest ↗</a>
-        </div>
-      </div>
-
-      <div class="tenues">
-        <h3>Outfits</h3>
-        <div class="carousel">
-          <div class="photos" id="photos-1">
-            <div class="ph">Photo 1<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 2<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 3<button type="button">Enlarge</button></div>
-          </div>
-          <div>
-            <article class="outfit active" data-outfit="1">
-              <h4>Outfit 1</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#e8b4b8"></span><span style="background:#f3ebdd"></span><span style="background:#141414"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="2">
-              <h4>Outfit 2</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#c8102e"></span><span style="background:#f5f0e6"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="3">
-              <h4>Outfit 3</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#1e4f9c"></span><span style="background:#f5f0e6"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="4">
-              <h4>Outfit 4</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#efe9d6"></span><span style="background:#5c4a32"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="5">
-              <h4>Outfit 5</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#6b6b4b"></span><span style="background:#6e3b2f"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <div class="nav">
-              <button class="arrow" type="button" data-nav="prev" data-model="model-1">←</button>
-              <div class="nums" data-model="model-1">
-                <button type="button" class="active" data-outfit="1">1</button>
-                <button type="button" data-outfit="2">2</button>
-                <button type="button" data-outfit="3">3</button>
-                <button type="button" data-outfit="4">4</button>
-                <button type="button" data-outfit="5">5</button>
-              </div>
-              <button class="arrow" type="button" data-nav="next" data-model="model-1">→</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ MODÈLE 2 ============ -->
-    <section class="model" id="model-2">
-      <div class="model-head"><h2>Model 2</h2><span class="time">Shoot — to be added</span></div>
-
-      <div class="duo">
-        <div>
-          <h3>Makeup</h3>
-          <p class="desc">Makeup description to be added.</p>
-          <div class="photos">
-            <div class="ph">Photo 1<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 2<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 3<button type="button">Enlarge</button></div>
-          </div>
-          <a class="pinlink" href="https://www.pinterest.com/search/pins/?q=makeup%20inspiration" target="_blank" rel="noopener">More ideas on Pinterest ↗</a>
-        </div>
-        <div>
-          <h3>Hair</h3>
-          <p class="desc">Hair description to be added.</p>
-          <div class="photos">
-            <div class="ph">Photo 1<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 2<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 3<button type="button">Enlarge</button></div>
-          </div>
-          <a class="pinlink" href="https://www.pinterest.com/search/pins/?q=hairstyle%20inspiration" target="_blank" rel="noopener">More ideas on Pinterest ↗</a>
-        </div>
-      </div>
-
-      <div class="tenues">
-        <h3>Outfits</h3>
-        <div class="carousel">
-          <div class="photos" id="photos-2">
-            <div class="ph">Photo 1<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 2<button type="button">Enlarge</button></div>
-            <div class="ph">Photo 3<button type="button">Enlarge</button></div>
-          </div>
-          <div>
-            <article class="outfit active" data-outfit="1">
-              <h4>Outfit 1</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#e8b4b8"></span><span style="background:#f3ebdd"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="2">
-              <h4>Outfit 2</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#141414"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="3">
-              <h4>Outfit 3</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#c0c0c8"></span><span style="background:#c9a86a"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="4">
-              <h4>Outfit 4</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#e8b32a"></span><span style="background:#f3e3a0"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <article class="outfit" data-outfit="5">
-              <h4>Outfit 5</h4><p class="loc">Location — to be added</p>
-              <p>Outfit description to be added.</p>
-              <div class="swatches"><span style="background:#c8b79a"></span><span style="background:#b07a3e"></span></div>
-              <p class="meta"><b>Accessories:</b> to be added.<br /><b>Shoes:</b> to be added.</p>
-            </article>
-            <div class="nav">
-              <button class="arrow" type="button" data-nav="prev" data-model="model-2">←</button>
-              <div class="nums" data-model="model-2">
-                <button type="button" class="active" data-outfit="1">1</button>
-                <button type="button" data-outfit="2">2</button>
-                <button type="button" data-outfit="3">3</button>
-                <button type="button" data-outfit="4">4</button>
-                <button type="button" data-outfit="5">5</button>
-              </div>
-              <button class="arrow" type="button" data-nav="next" data-model="model-2">→</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+  <main id="main">
+    <p class="loading">Loading moodboard…</p>
   </main>
 
-  <footer>Private moodboard: please do not share.</footer>
+  <footer>
+    Private moodboard: please do not share.<br />
+    <a class="edit-link" href="admin.html">Edit moodboard</a>
+  </footer>
 
   <script>
-    // Model switcher
-    document.querySelectorAll('.switcher button').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('.switcher button').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        document.querySelectorAll('.model').forEach(function (m) { m.classList.remove('active'); });
-        document.getElementById(btn.dataset.model).classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    'use strict';
+    var DATA = null;
+    var activeModel = 0;
+    var activeOutfit = {}; // model index -> outfit index
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
-    });
-    // Outfit carousel per model
-    function showOutfit(modelId, n) {
-      var section = document.getElementById(modelId);
-      section.querySelectorAll('.outfit').forEach(function (o) { o.classList.toggle('active', o.dataset.outfit === String(n)); });
-      section.querySelectorAll('.nums button').forEach(function (b) { b.classList.toggle('active', b.dataset.outfit === String(n)); });
     }
-    document.querySelectorAll('.nums button').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        showOutfit(btn.closest('.nums').dataset.model, btn.dataset.outfit);
+
+    // One photo slot: real photo (click Enlarge to open it) or a dashed placeholder.
+    function photoSlot(src, n) {
+      if (src) {
+        return '<div class="ph"><img src="' + esc(src) + '" alt="Photo ' + n + '" loading="lazy" />' +
+          '<button type="button" onclick="window.open(\'' + esc(src).replace(/'/g, '%27') + '\', \'_blank\')">Enlarge</button></div>';
+      }
+      return '<div class="ph">Photo ' + n + '<button type="button">Enlarge</button></div>';
+    }
+
+    // Always 3 slots per section; missing photos stay as placeholders.
+    function photoGrid(photos) {
+      var html = '';
+      for (var i = 0; i < 3; i++) {
+        html += photoSlot(photos && photos[i] ? photos[i] : null, i + 1);
+      }
+      return '<div class="photos">' + html + '</div>';
+    }
+
+    function sectionHtml(title, desc, photos, pinQuery) {
+      return '<div><h3>' + esc(title) + '</h3><p class="desc">' + esc(desc) + '</p>' +
+        photoGrid(photos) +
+        '<a class="pinlink" href="https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQuery) + '" target="_blank" rel="noopener">More ideas on Pinterest ↗</a></div>';
+    }
+
+    function renderModel(mi) {
+      var m = DATA.models[mi];
+      var oi = activeOutfit[mi] || 0;
+      if (oi >= m.outfits.length) oi = 0;
+      var outfit = m.outfits[oi];
+      var time = (m.time || '').trim();
+      var html = '<section class="model active" id="model-' + mi + '">' +
+        '<div class="model-head"><h2>' + esc(m.name) + '</h2>' +
+        (time ? '<span class="time">' + esc(time) + '</span>' : '') + '</div>' +
+        '<div class="duo">' +
+        sectionHtml('Makeup', m.makeup.description, m.makeup.photos, 'makeup inspiration') +
+        sectionHtml('Hair', m.hair.description, m.hair.photos, 'hairstyle inspiration') +
+        '</div>' +
+        '<div class="tenues"><h3>Outfits</h3><div class="carousel">' +
+        '<div id="outfit-photos-' + mi + '">' + photoGrid(outfit ? outfit.photos : []) + '</div>' +
+        '<div><div id="outfit-panel-' + mi + '">' + outfitPanelHtml(mi, oi) + '</div>' +
+        '<div class="nav">' +
+        '<button class="arrow" type="button" data-nav="prev" data-model="' + mi + '">←</button>' +
+        '<div class="nums" data-model="' + mi + '">' +
+        m.outfits.map(function (o, i) {
+          return '<button type="button" class="' + (i === oi ? 'active' : '') + '" data-outfit="' + i + '">' + (i + 1) + '</button>';
+        }).join('') +
+        '</div>' +
+        '<button class="arrow" type="button" data-nav="next" data-model="' + mi + '">→</button>' +
+        '</div></div></div></div></section>';
+      return html;
+    }
+
+    function outfitPanelHtml(mi, oi) {
+      var o = DATA.models[mi].outfits[oi];
+      var sw = (o.colors || []).map(function (c) {
+        return '<span style="background:' + esc(c) + '"></span>';
+      }).join('');
+      return '<article class="outfit active">' +
+        '<h4>' + esc(o.title) + '</h4>' +
+        '<p class="loc">' + esc(o.location || '') + '</p>' +
+        '<p>' + esc(o.description || '') + '</p>' +
+        (sw ? '<div class="swatches">' + sw + '</div>' : '') +
+        '<p class="meta"><b>Accessories:</b> ' + esc(o.accessories || '') + '<br /><b>Shoes:</b> ' + esc(o.shoes || '') + '</p>' +
+        '</article>';
+    }
+
+    function showOutfit(mi, n) {
+      var m = DATA.models[mi];
+      var count = m.outfits.length;
+      if (n < 0) n = count - 1;
+      if (n >= count) n = 0;
+      activeOutfit[mi] = n;
+      document.getElementById('outfit-photos-' + mi).innerHTML = photoGrid(m.outfits[n].photos);
+      document.getElementById('outfit-panel-' + mi).innerHTML = outfitPanelHtml(mi, n);
+      document.querySelectorAll('.nums[data-model="' + mi + '"] button').forEach(function (b) {
+        b.classList.toggle('active', parseInt(b.dataset.outfit, 10) === n);
       });
-    });
-    document.querySelectorAll('.nav button.arrow').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var modelId = btn.dataset.model;
-        var section = document.getElementById(modelId);
-        var current = parseInt(section.querySelector('.outfit.active').dataset.outfit, 10);
-        var next = btn.dataset.nav === 'next' ? current + 1 : current - 1;
-        if (next < 1) next = 5;
-        if (next > 5) next = 1;
-        showOutfit(modelId, next);
+    }
+
+    function render() {
+      document.title = (DATA.title || 'Test Shoot') + ' — Private Moodboard | ITSSMADD';
+      document.documentElement.style.setProperty('--accent', DATA.accent || '#e8491d');
+      // Switcher
+      document.getElementById('switcher').innerHTML = DATA.models.map(function (m, i) {
+        return '<button type="button" class="' + (i === activeModel ? 'active' : '') + '" data-model="' + i + '">' + esc(m.name) + '</button>';
+      }).join('');
+      // Page
+      var html = '<h1>' + esc(DATA.title || '') + '</h1>' +
+        '<p class="subtitle">' + esc(DATA.subtitle || '') + '</p>';
+      DATA.models.forEach(function (m, i) { html += renderModel(i); });
+      document.getElementById('main').innerHTML = html;
+      // Show only the active model section
+      document.querySelectorAll('.model').forEach(function (sec, i) {
+        sec.classList.toggle('active', i === activeModel);
       });
+      bindEvents();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('#switcher button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeModel = parseInt(btn.dataset.model, 10);
+          document.querySelectorAll('#switcher button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          document.querySelectorAll('.model').forEach(function (sec, i) {
+            sec.classList.toggle('active', i === activeModel);
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      document.querySelectorAll('.nums button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showOutfit(parseInt(btn.closest('.nums').dataset.model, 10), parseInt(btn.dataset.outfit, 10));
+        });
+      });
+      document.querySelectorAll('.nav button.arrow').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mi = parseInt(btn.dataset.model, 10);
+          var cur = activeOutfit[mi] || 0;
+          showOutfit(mi, btn.dataset.nav === 'next' ? cur + 1 : cur - 1);
+        });
+      });
+    }
+
+    // Tools menu
+    document.getElementById('toolsBtn').addEventListener('click', function () {
+      document.getElementById('tools').classList.toggle('open');
     });
+    document.getElementById('exportPdf').addEventListener('click', function () { window.print(); });
+    document.getElementById('exportImages').addEventListener('click', function () {
+      var total = 0;
+      (DATA.models || []).forEach(function (m) {
+        total += (m.makeup.photos || []).length + (m.hair.photos || []).length;
+        (m.outfits || []).forEach(function (o) { total += (o.photos || []).length; });
+      });
+      if (!total) {
+        alert('Add your photos first, then export them from the gallery.');
+      } else {
+        alert('This moodboard has ' + total + ' photo(s). To save one, open it with Enlarge, then long-press it and choose Save image.');
+      }
+    });
+
+    // Load data (cache-busting so edits show up right away)
+    fetch('data.json?v=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error('Could not load data.json (' + r.status + ')'); return r.json(); })
+      .then(function (json) {
+        DATA = json;
+        if (!DATA.models) DATA.models = [];
+        render();
+      })
+      .catch(function (e) {
+        document.getElementById('main').innerHTML =
+          '<p class="loading">Could not load the moodboard: ' + esc(e.message) + '</p>';
+      });
   </script>
 </body>
 </html>
