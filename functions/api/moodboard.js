@@ -1,7 +1,9 @@
 // Cloudflare Pages Function: moodboard upload proxy.
 // The GitHub token lives ONLY here as a server-side secret (env.GITHUB_TOKEN).
-// The browser never sees it. Requests are authorised with the moodboard
-// password: its SHA-256 must match passwordHash in moodboard/data.json.
+// The browser never sees it. Requests are authorised with the EDITOR
+// password (only Mohamed): SHA-256 must match editorHash in data.json.
+// The model viewer password cannot upload or save. Fallback to the viewer
+// password only until an editorHash is set.
 // Endpoints (same origin, so no CORS needed):
 //   GET  /api/moodboard?action=data              -> current data.json
 //   POST /api/moodboard?action=upload (multipart: file, path, password)
@@ -73,7 +75,8 @@ export async function onRequest(context) {
         return json({ error: 'Bad upload path.' }, 400);
       }
       const { json: cur } = await getData(env);
-      if (!cur.passwordHash || (await sha256Hex(String(password))) !== cur.passwordHash) {
+      const authHash = cur.editorHash || cur.passwordHash;
+      if (!authHash || (await sha256Hex(String(password))) !== authHash) {
         return json({ error: 'Wrong password.' }, 403);
       }
       const bytes = new Uint8Array(await file.arrayBuffer());
@@ -91,7 +94,8 @@ export async function onRequest(context) {
       const { data, password } = body || {};
       if (!data || !password) return json({ error: 'Missing fields.' }, 400);
       const cur = await getData(env);
-      if (!cur.json.passwordHash || (await sha256Hex(String(password))) !== cur.json.passwordHash) {
+      const authHash = cur.json.editorHash || cur.json.passwordHash;
+      if (!authHash || (await sha256Hex(String(password))) !== authHash) {
         return json({ error: 'Wrong password.' }, 403);
       }
       const content = b64encodeBytes(new TextEncoder().encode(JSON.stringify(data, null, 2)));
