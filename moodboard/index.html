@@ -73,6 +73,11 @@
       .photos { grid-template-columns: repeat(2, 1fr); }
       header.top { flex-wrap: wrap; gap: 12px; }
     }
+    @media print {
+      .tools, .switcher, .ph button, footer .edit-link, #lightbox, #gate { display: none !important; }
+      header.top { justify-content: center; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body class="locked">
@@ -227,7 +232,10 @@
     document.getElementById('toolsBtn').addEventListener('click', function () {
       document.getElementById('tools').classList.toggle('open');
     });
-    document.getElementById('exportPdf').addEventListener('click', function () { window.print(); });
+    document.getElementById('exportPdf').addEventListener('click', function () {
+      document.getElementById('tools').classList.remove('open');
+      window.print();
+    });
     document.getElementById('lockPage').addEventListener('click', function () {
       sessionStorage.removeItem('moodboard-unlocked');
       location.reload();
