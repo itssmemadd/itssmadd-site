@@ -49,11 +49,11 @@
 <h1>🎨 Moodboard editor</h1>
 <p class="sub">Add your idea photos for each model — that's it.</p>
 
-<!-- STEP 1: moodboard password (no token needed) -->
+<!-- STEP 1: editor password (no token needed) -->
 <div class="card step on" id="step1">
-  <h2>1. Unlock with your moodboard password</h2>
-  <label class="lbl" for="pw">Moodboard password (the same one the model types to open the page)</label>
-  <input type="password" id="pw" placeholder="Your moodboard password" autocomplete="off">
+  <h2>1. Unlock the editor</h2>
+  <label class="lbl" for="pw">Editor password (only you — the model's password cannot open this)</label>
+  <input type="password" id="pw" placeholder="Your editor password" autocomplete="off">
   <button class="btn btn-go" id="btnLogin">Unlock editor</button>
   <div id="loginMsg"></div>
   <p class="warn">No GitHub token needed here — this page talks to the site itself, and the token stays hidden on the server. The password is kept only for this session and never sent anywhere except the site.</p>
@@ -80,6 +80,7 @@ const API = '/api/moodboard';
 const RAW = 'https://itssmadd.com/moodboard/';
 let PW = sessionStorage.getItem('mb_pw') || '';
 let newPass = '';             // set when he changes the moodboard password
+let newEdPass = '';           // set when he changes the editor password
 let data = null;              // moodboard data.json content
 let pending = {};             // slotKey -> [{name, b64, ext, preview}]
 
@@ -109,7 +110,7 @@ function defaultModel(n) {
 }
 function defaultData() {
   return {
-    title: 'TEST SHOOT', subtitle: 'Private moodboard — date and location to be added', accent: '#e8491d', passwordHash: '',
+    title: 'TEST SHOOT', subtitle: 'Private moodboard — date and location to be added', accent: '#e8491d', passwordHash: '', editorHash: '',
     models: [defaultModel(1), defaultModel(2)]
   };
 }
@@ -137,6 +138,7 @@ async function loadData() {
   }
   if (!data.models) data.models = [defaultModel(1), defaultModel(2)];
   if (!('passwordHash' in data)) data.passwordHash = '';
+  if (!('editorHash' in data)) data.editorHash = '';
   data.models.forEach(m => {
     if (!Array.isArray(m.ideas)) {
       // Migrate old boards: collect any makeup/hair/outfit photos into Ideas
@@ -194,6 +196,10 @@ function renderEditor() {
     '<div class="row-flex"><input type="password" id="mbPass" placeholder="New password — leave empty to keep the current one" autocomplete="off">' +
     '<button type="button" class="btn-small" id="btnSetPass">Set password</button></div>' +
     '<p class="warn" id="passState">' + (data.passwordHash ? 'A password is set — only people with the password can open the moodboard.' : 'No password set yet — anyone with the link can open the moodboard.') + '</p>' +
+    '<label class="lbl">Editor password (only you — locks adding/removing photos to you)</label>' +
+    '<div class="row-flex"><input type="password" id="edPass" placeholder="New editor password — leave empty to keep the current one" autocomplete="off">' +
+    '<button type="button" class="btn-small" id="btnSetEdPass">Set editor password</button></div>' +
+    '<p class="warn" id="edPassState">' + (data.editorHash ? 'Editor password is set — the model password cannot open the editor.' : 'No editor password yet — anyone with the moodboard password can edit. Set one now.') + '</p>' +
     '<label class="lbl">Accent color (links)</label>' +
     '<div class="accent-row"><input type="color" id="accentColor" value="' + esc(data.accent || '#e8491d') + '">' +
     '<input type="text" id="accentHex" value="' + esc(data.accent || '#e8491d') + '"></div>';
@@ -230,6 +236,18 @@ document.addEventListener('click', async e => {
       $('passState').textContent = 'New password ready — press Save & publish to apply it.';
     } catch (err) {
       $('passState').textContent = 'Could not set the password in this browser: ' + err.message;
+    }
+  }
+  if (e.target && e.target.id === 'btnSetEdPass') {
+    const v = ($('edPass') || {}).value || '';
+    if (!v.trim()) { $('edPassState').textContent = 'Type a new editor password first.'; return; }
+    try {
+      newEdPass = v.trim();
+      data.editorHash = await sha256Hex(newEdPass);
+      $('edPass').value = '';
+      $('edPassState').textContent = 'New editor password ready — press Save & publish to apply it. Remember it: only this password opens the editor.';
+    } catch (err) {
+      $('edPassState').textContent = 'Could not set the editor password in this browser: ' + err.message;
     }
   }
 });
@@ -309,7 +327,7 @@ document.addEventListener('change', async e => {
 
 // --- save & publish via the site API (no token in the browser) ---
 $('btnSave').onclick = async () => {
-  if (!PW) { showMsg($('saveMsg'), false, 'Unlock the editor with your moodboard password first.'); return; }
+  if (!PW) { showMsg($('saveMsg'), false, 'Unlock the editor with your editor password first.'); return; }
   $('btnSave').disabled = true; $('saveMsg').innerHTML = '';
   const prog = t => $('prog').textContent = t;
   try {
@@ -336,7 +354,9 @@ $('btnSave').onclick = async () => {
     prog('Saving moodboard…');
     await api('save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: out, password: PW }) });
 
-    if (newPass) { PW = newPass; sessionStorage.setItem('mb_pw', PW); newPass = ''; }
+    if (newEdPass) { PW = newEdPass; sessionStorage.setItem('mb_pw', PW); newEdPass = ''; }
+    else if (newPass && !data.editorHash) { PW = newPass; sessionStorage.setItem('mb_pw', PW); }
+    newPass = '';
     prog('');
     data = out; pending = {};
     showMsg($('saveMsg'), true, '✅ Moodboard published! The site updates in about 2 minutes.<br><a href="https://itssmadd.com/moodboard/" target="_blank" rel="noopener">View the moodboard →</a>');
