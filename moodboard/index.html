@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Test Shoot — Private Moodboard | ITSSMADD</title>
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="Private test shoot moodboard — makeup, hair and outfits." />
+  <meta name="description" content="Private test shoot moodboard — shoot ideas." />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,31 +42,11 @@
     .model-head { display: flex; align-items: baseline; justify-content: center; gap: 16px; margin: 42px 0 26px; flex-wrap: wrap; }
     .model-head h2 { font-family: 'Cormorant', Georgia, serif; font-size: clamp(40px, 8vw, 72px); font-weight: 600; line-height: 1; }
     .model-head .time { font-size: 15px; color: #666; }
-    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 44px; }
-    .duo h3, .tenues h3 { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
-    .duo p.desc { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+    .ideas h3 { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #888; margin-bottom: 14px; }
     .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .ph { position: relative; aspect-ratio: 3/4; background: #f2f0ec; border: 1px dashed #cfc9bd; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; color: #999; font-size: 13px; padding: 10px; overflow: hidden; }
     .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .ph button { position: absolute; left: 8px; bottom: 8px; border: 0; background: rgba(255,255,255,.9); font: 500 11px 'Inter', sans-serif; padding: 5px 9px; border-radius: 999px; cursor: pointer; z-index: 1; }
-    .pinlink { display: inline-block; margin-top: 12px; font-size: 13px; }
-    .tenues { margin-bottom: 20px; }
-    .carousel { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
-    .carousel .photos { grid-template-columns: repeat(3, 1fr); }
-    .outfit { display: none; }
-    .outfit.active { display: block; }
-    .outfit h4 { font-family: 'Cormorant', Georgia, serif; font-size: 28px; font-weight: 600; margin-bottom: 4px; }
-    .outfit .loc { font-size: 13px; color: #888; margin-bottom: 14px; }
-    .outfit p { font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
-    .outfit .meta { font-size: 14px; line-height: 1.7; color: #444; }
-    .outfit .meta b { color: #1a1a1a; }
-    .swatches { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-    .swatches span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
-    .nav { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
-    .nav button.arrow { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #ddd; background: #fff; font-size: 16px; cursor: pointer; }
-    .nav .nums { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav .nums button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ddd; background: #fff; font: 600 13px 'Inter', sans-serif; cursor: pointer; }
-    .nav .nums button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
     footer { text-align: center; color: #999; font-size: 13px; padding: 30px 20px 40px; border-top: 1px solid #eee; max-width: 1080px; margin: 0 auto; }
     footer a.edit-link { display: inline-block; margin-top: 10px; font-size: 12px; color: #aaa; }
     .loading { text-align: center; color: #999; padding: 60px 0; font-size: 14px; }
@@ -80,7 +60,7 @@
     .gate-card button { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1a1a1a; color: #fff; font: 600 15px 'Inter', sans-serif; cursor: pointer; }
     .gate-err { color: #c8102e !important; margin-top: 12px; margin-bottom: 0; }
     @media (max-width: 720px) {
-      .duo, .carousel { grid-template-columns: 1fr; }
+      .photos { grid-template-columns: repeat(2, 1fr); }
       header.top { flex-wrap: wrap; gap: 12px; }
     }
   </style>
@@ -126,7 +106,6 @@
     'use strict';
     var DATA = null;
     var activeModel = 0;
-    var activeOutfit = {}; // model index -> outfit index
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -134,83 +113,35 @@
       });
     }
 
-    // One photo slot: real photo (click Enlarge to open it) or a dashed placeholder.
+    // One idea photo (click Enlarge to open it) or a dashed placeholder.
     function photoSlot(src, n) {
       if (src) {
-        return '<div class="ph"><img src="' + esc(src) + '" alt="Photo ' + n + '" loading="lazy" />' +
+        return '<div class="ph"><img src="' + esc(src) + '" alt="Idea ' + n + '" loading="lazy" />' +
           '<button type="button" onclick="window.open(\'' + esc(src).replace(/'/g, '%27') + '\', \'_blank\')">Enlarge</button></div>';
       }
-      return '<div class="ph">Photo ' + n + '<button type="button">Enlarge</button></div>';
+      return '<div class="ph">Idea ' + n + '<button type="button">Enlarge</button></div>';
     }
 
-    // Always 3 slots per section; missing photos stay as placeholders.
+    // All idea photos; empty board shows 6 dashed placeholders.
     function photoGrid(photos) {
+      var list = (photos || []).filter(Boolean);
       var html = '';
-      for (var i = 0; i < 3; i++) {
-        html += photoSlot(photos && photos[i] ? photos[i] : null, i + 1);
+      if (!list.length) {
+        for (var i = 0; i < 6; i++) html += photoSlot(null, i + 1);
+      } else {
+        list.forEach(function (src, i) { html += photoSlot(src, i + 1); });
       }
       return '<div class="photos">' + html + '</div>';
     }
 
-    function sectionHtml(title, desc, photos, pinQuery) {
-      return '<div><h3>' + esc(title) + '</h3><p class="desc">' + esc(desc) + '</p>' +
-        photoGrid(photos) +
-        '<a class="pinlink" href="https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQuery) + '" target="_blank" rel="noopener">More ideas on Pinterest ↗</a></div>';
-    }
-
     function renderModel(mi) {
       var m = DATA.models[mi];
-      var oi = activeOutfit[mi] || 0;
-      if (oi >= m.outfits.length) oi = 0;
-      var outfit = m.outfits[oi];
       var time = (m.time || '').trim();
-      var html = '<section class="model active" id="model-' + mi + '">' +
+      return '<section class="model" id="model-' + mi + '">' +
         '<div class="model-head"><h2>' + esc(m.name) + '</h2>' +
         (time ? '<span class="time">' + esc(time) + '</span>' : '') + '</div>' +
-        '<div class="duo">' +
-        sectionHtml('Makeup', m.makeup.description, m.makeup.photos, 'makeup inspiration') +
-        sectionHtml('Hair', m.hair.description, m.hair.photos, 'hairstyle inspiration') +
-        '</div>' +
-        '<div class="tenues"><h3>Outfits</h3><div class="carousel">' +
-        '<div id="outfit-photos-' + mi + '">' + photoGrid(outfit ? outfit.photos : []) + '</div>' +
-        '<div><div id="outfit-panel-' + mi + '">' + outfitPanelHtml(mi, oi) + '</div>' +
-        '<div class="nav">' +
-        '<button class="arrow" type="button" data-nav="prev" data-model="' + mi + '">←</button>' +
-        '<div class="nums" data-model="' + mi + '">' +
-        m.outfits.map(function (o, i) {
-          return '<button type="button" class="' + (i === oi ? 'active' : '') + '" data-outfit="' + i + '">' + (i + 1) + '</button>';
-        }).join('') +
-        '</div>' +
-        '<button class="arrow" type="button" data-nav="next" data-model="' + mi + '">→</button>' +
-        '</div></div></div></div></section>';
-      return html;
-    }
-
-    function outfitPanelHtml(mi, oi) {
-      var o = DATA.models[mi].outfits[oi];
-      var sw = (o.colors || []).map(function (c) {
-        return '<span style="background:' + esc(c) + '"></span>';
-      }).join('');
-      return '<article class="outfit active">' +
-        '<h4>' + esc(o.title) + '</h4>' +
-        '<p class="loc">' + esc(o.location || '') + '</p>' +
-        '<p>' + esc(o.description || '') + '</p>' +
-        (sw ? '<div class="swatches">' + sw + '</div>' : '') +
-        '<p class="meta"><b>Accessories:</b> ' + esc(o.accessories || '') + '<br /><b>Shoes:</b> ' + esc(o.shoes || '') + '</p>' +
-        '</article>';
-    }
-
-    function showOutfit(mi, n) {
-      var m = DATA.models[mi];
-      var count = m.outfits.length;
-      if (n < 0) n = count - 1;
-      if (n >= count) n = 0;
-      activeOutfit[mi] = n;
-      document.getElementById('outfit-photos-' + mi).innerHTML = photoGrid(m.outfits[n].photos);
-      document.getElementById('outfit-panel-' + mi).innerHTML = outfitPanelHtml(mi, n);
-      document.querySelectorAll('.nums[data-model="' + mi + '"] button').forEach(function (b) {
-        b.classList.toggle('active', parseInt(b.dataset.outfit, 10) === n);
-      });
+        '<div class="ideas"><h3>Ideas</h3>' + photoGrid(m.ideas) + '</div>' +
+        '</section>';
     }
 
     function render() {
@@ -243,20 +174,7 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
-      document.querySelectorAll('.nums button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          showOutfit(parseInt(btn.closest('.nums').dataset.model, 10), parseInt(btn.dataset.outfit, 10));
-        });
-      });
-      document.querySelectorAll('.nav button.arrow').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var mi = parseInt(btn.dataset.model, 10);
-          var cur = activeOutfit[mi] || 0;
-          showOutfit(mi, btn.dataset.nav === 'next' ? cur + 1 : cur - 1);
-        });
-      });
     }
-
 
     async function sha256Hex(str) {
       var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -298,10 +216,7 @@
     });
     document.getElementById('exportImages').addEventListener('click', function () {
       var total = 0;
-      (DATA.models || []).forEach(function (m) {
-        total += (m.makeup.photos || []).length + (m.hair.photos || []).length;
-        (m.outfits || []).forEach(function (o) { total += (o.photos || []).length; });
-      });
+      (DATA.models || []).forEach(function (m) { total += (m.ideas || []).length; });
       if (!total) {
         alert('Add your photos first, then export them from the gallery.');
       } else {
