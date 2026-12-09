@@ -59,6 +59,16 @@
     .gate-card input { width: 100%; padding: 13px 14px; border: 1px solid #ddd; border-radius: 10px; font: 400 15px 'Inter', sans-serif; margin-bottom: 10px; }
     .gate-card button { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1a1a1a; color: #fff; font: 600 15px 'Inter', sans-serif; cursor: pointer; }
     .gate-err { color: #c8102e !important; margin-top: 12px; margin-bottom: 0; }
+    .ph img { cursor: zoom-in; }
+    #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 100; align-items: center; justify-content: center; }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 94vw; max-height: 92vh; object-fit: contain; }
+    #lightbox button { position: absolute; border: 0; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; border-radius: 999px; width: 48px; height: 48px; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    #lightbox button:hover { background: rgba(255,255,255,.28); }
+    #lbPrev { left: 14px; top: 50%; transform: translateY(-50%); }
+    #lbNext { right: 14px; top: 50%; transform: translateY(-50%); }
+    #lbClose { right: 14px; top: 14px; font-size: 20px; }
+    #lbCount { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #ccc; font-size: 13px; }
     @media (max-width: 720px) {
       .photos { grid-template-columns: repeat(2, 1fr); }
       header.top { flex-wrap: wrap; gap: 12px; }
@@ -102,6 +112,14 @@
     <a class="edit-link" href="admin.html">Edit moodboard</a>
   </footer>
 
+  <div id="lightbox" aria-hidden="true">
+    <img id="lbImg" alt="" />
+    <button type="button" id="lbPrev" aria-label="Previous photo">&#8249;</button>
+    <button type="button" id="lbNext" aria-label="Next photo">&#8250;</button>
+    <button type="button" id="lbClose" aria-label="Close">&#10005;</button>
+    <div id="lbCount"></div>
+  </div>
+
   <script>
     'use strict';
     var DATA = null;
@@ -113,23 +131,23 @@
       });
     }
 
-    // One idea photo (click Enlarge to open it) or a dashed placeholder.
-    function photoSlot(src, n) {
+    // One idea photo (click photo or Enlarge to open the lightbox) or a placeholder.
+    function photoSlot(src, n, mi, pi) {
       if (src) {
-        return '<div class="ph"><img src="' + esc(src) + '" alt="Idea ' + n + '" loading="lazy" />' +
-          '<button type="button" onclick="window.open(\'' + esc(src).replace(/'/g, '%27') + '\', \'_blank\')">Enlarge</button></div>';
+        return '<div class="ph"><img src="' + esc(src) + '" alt="Idea ' + n + '" loading="lazy" onclick="openLightbox(' + mi + ',' + pi + ')" />' +
+          '<button type="button" onclick="openLightbox(' + mi + ',' + pi + ')">Enlarge</button></div>';
       }
       return '<div class="ph">Idea ' + n + '<button type="button">Enlarge</button></div>';
     }
 
     // All idea photos; empty board shows 6 dashed placeholders.
-    function photoGrid(photos) {
+    function photoGrid(photos, mi) {
       var list = (photos || []).filter(Boolean);
       var html = '';
       if (!list.length) {
-        for (var i = 0; i < 6; i++) html += photoSlot(null, i + 1);
+        for (var i = 0; i < 6; i++) html += photoSlot(null, i + 1, mi, i);
       } else {
-        list.forEach(function (src, i) { html += photoSlot(src, i + 1); });
+        list.forEach(function (src, i) { html += photoSlot(src, i + 1, mi, i); });
       }
       return '<div class="photos">' + html + '</div>';
     }
@@ -140,7 +158,7 @@
       return '<section class="model" id="model-' + mi + '">' +
         '<div class="model-head"><h2>' + esc(m.name) + '</h2>' +
         (time ? '<span class="time">' + esc(time) + '</span>' : '') + '</div>' +
-        '<div class="ideas"><h3>Ideas</h3>' + photoGrid(m.ideas) + '</div>' +
+        '<div class="ideas"><h3>Ideas</h3>' + photoGrid(m.ideas, mi) + '</div>' +
         '</section>';
     }
 
@@ -223,6 +241,60 @@
         alert('This moodboard has ' + total + ' photo(s). To save one, open it with Enlarge, then long-press it and choose Save image.');
       }
     });
+
+    // Lightbox: browse photos with arrows, keyboard or swipe, without closing.
+    var LB = { list: [], i: 0 };
+    function lbShow() {
+      document.getElementById('lbImg').src = LB.list[LB.i];
+      document.getElementById('lbCount').textContent = (LB.i + 1) + ' / ' + LB.list.length;
+      // Preload neighbours so Next/Prev feels instant.
+      [LB.i - 1, LB.i + 1].forEach(function (j) {
+        var k = (j + LB.list.length) % LB.list.length;
+        new Image().src = LB.list[k];
+      });
+    }
+    function openLightbox(mi, pi) {
+      LB.list = ((DATA.models[mi] || {}).ideas || []).filter(Boolean);
+      if (!LB.list.length) return;
+      LB.i = Math.min(pi, LB.list.length - 1);
+      var lb = document.getElementById('lightbox');
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lbShow();
+    }
+    function closeLightbox() {
+      var lb = document.getElementById('lightbox');
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    function lbStep(d) {
+      LB.i = (LB.i + d + LB.list.length) % LB.list.length;
+      lbShow();
+    }
+    document.getElementById('lbNext').addEventListener('click', function (e) { e.stopPropagation(); lbStep(1); });
+    document.getElementById('lbPrev').addEventListener('click', function (e) { e.stopPropagation(); lbStep(-1); });
+    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox').addEventListener('click', function (e) {
+      if (e.target === this) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!document.getElementById('lightbox').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') lbStep(1);
+      else if (e.key === 'ArrowLeft') lbStep(-1);
+      else if (e.key === 'Escape') closeLightbox();
+    });
+    var lbTouchX = null;
+    document.getElementById('lightbox').addEventListener('touchstart', function (e) {
+      lbTouchX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    document.getElementById('lightbox').addEventListener('touchend', function (e) {
+      if (lbTouchX === null) return;
+      var dx = e.changedTouches[0].clientX - lbTouchX;
+      lbTouchX = null;
+      if (Math.abs(dx) > 40) lbStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
     // Load data (cache-busting so edits show up right away)
     fetch('data.json?v=' + Date.now())
