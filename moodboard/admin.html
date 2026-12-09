@@ -211,8 +211,10 @@ function renderEditor() {
       '<div class="row-flex"><input type="text" data-path="models.' + mi + '.time" value="' + esc(m.time || '') + '" placeholder="e.g. Shoot 09:00 – 11:00">' +
       '<button type="button" class="btn-small" data-action="clear-time" data-mi="' + mi + '">Clear time</button></div>' +
       slotHtml('models.' + mi + '.ideas') +
+      (data.models.length > 1 ? '<button type="button" class="btn-small" data-action="remove-model" data-mi="' + mi + '" style="color:#ff9f98;border-color:#ff453a">Remove this model</button>' : '') +
       '</div>';
   });
+  h += '<button type="button" class="btn-small" data-action="add-model" style="margin-top:20px">+ Add model</button>';
   $('editor').innerHTML = h;
 }
 
@@ -258,7 +260,22 @@ document.addEventListener('click', e => {
   if (!btn) return;
   const a = btn.dataset.action;
   const mi = parseInt(btn.dataset.mi, 10);
-  if (a === 'clear-time') {
+  if (a === 'add-model') {
+    data.models.push(defaultModel(data.models.length + 1));
+    renderEditor();
+  } else if (a === 'remove-model') {
+    if (data.models.length <= 1) return;
+    if (Object.keys(pending).some(k => (pending[k] || []).length)) {
+      alert('Save & publish your new photos first, then remove the model.');
+      return;
+    }
+    const name = data.models[mi].name || ('Model ' + (mi + 1));
+    if (confirm('Remove ' + name + ' and its photos from the moodboard?')) {
+      data.models.splice(mi, 1);
+      pending = {};
+      renderEditor();
+    }
+  } else if (a === 'clear-time') {
     data.models[mi].time = '';
     const inp = document.querySelector('input[data-path="models.' + mi + '.time"]');
     if (inp) inp.value = '';

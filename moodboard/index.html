@@ -168,7 +168,8 @@
     function render() {
       document.title = (DATA.title || 'Test Shoot') + ' — Private Moodboard | ITSSMADD';
       document.documentElement.style.setProperty('--accent', DATA.accent || '#e8491d');
-      // Switcher
+      // Switcher (hidden when there is only one model)
+      document.getElementById('switcher').style.display = DATA.models.length > 1 ? '' : 'none';
       document.getElementById('switcher').innerHTML = DATA.models.map(function (m, i) {
         return '<button type="button" class="' + (i === activeModel ? 'active' : '') + '" data-model="' + i + '">' + esc(m.name) + '</button>';
       }).join('');
