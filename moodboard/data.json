@@ -3,9 +3,23 @@
   "models": [
     {
       "ideas": [
-        "images/moodboard-m0-ideas-20261209-gmbuno-1.webp",
-        "images/moodboard-m0-ideas-20261209-gmbuzv-2.webp",
-        "images/moodboard-m0-ideas-20261209-gmbv7y-3.webp"
+        "images/moodboard-m0-ideas-20261219-ulqmxt-1.webp",
+        "images/moodboard-m0-ideas-20261219-ulqnho-2.webp",
+        "images/moodboard-m0-ideas-20261219-ulqntu-3.webp",
+        "images/moodboard-m0-ideas-20261219-ulqo5l-4.webp",
+        "images/moodboard-m0-ideas-20261219-ulqon0-5.webp",
+        "images/moodboard-m0-ideas-20261219-ulqoya-6.webp",
+        "images/moodboard-m0-ideas-20261219-ulqpg3-7.webp",
+        "images/moodboard-m0-ideas-20261219-ulqpwg-8.webp",
+        "images/moodboard-m0-ideas-20261219-ulqqa7-9.webp",
+        "images/moodboard-m0-ideas-20261219-ulqqn0-10.webp",
+        "images/moodboard-m0-ideas-20261219-ulqr0o-11.webp",
+        "images/moodboard-m0-ideas-20261219-ulqret-12.webp",
+        "images/moodboard-m0-ideas-20261219-ulqrw8-13.webp",
+        "images/moodboard-m0-ideas-20261219-ulqscx-14.webp",
+        "images/moodboard-m0-ideas-20261219-ulqskr-15.webp",
+        "images/moodboard-m0-ideas-20261219-ulqsyy-16.webp",
+        "images/moodboard-m0-ideas-20261219-ulqtcd-17.webp"
       ],
       "name": "Model 1",
       "time": "Shoot — to be added"
@@ -13,5 +27,6 @@
   ],
   "passwordHash": "541f19a751ff51671b7b6a4df014e0d1a2c95b54585810cc0d4503261300dd2e",
   "subtitle": "Private moodboard — date and location to be added",
-  "title": "TEST SHOOT"
+  "title": "TEST SHOOT",
+  "editorHash": ""
 }
